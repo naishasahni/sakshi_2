@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAKSHI — Neighbour Attestation (SYNTHETIC)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1c2733;
+      --muted: #5a6978;
+      --border: #d5dde5;
+      --primary: #1a5fb4;
+      --primary-dark: #134788;
+      --yes: #1e7e34;
+      --no: #b42318;
+      --warn-bg: #fff4e5;
+      --warn-text: #8a4b00;
+      --ok-bg: #eaf7ee;
+      --ok-text: #14532d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .banner {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #f5c98a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      min-height: 56px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .choice-btn.active-yes {
+      border-color: var(--yes);
+      background: #e9f7ed;
+      color: var(--yes);
+    }
+
+    .choice-btn.active-no {
+      border-color: var(--no);
+      background: #fdecec;
+      color: var(--no);
+    }
+
+    .secondary-btn,
+    .submit-btn {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      background: #eef2f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .submit-btn {
+      background: var(--primary);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .submit-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .error {
+      background: #fdecec;
+      color: var(--no);
+      border: 1px solid #f5b7b1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .success {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #b7e4c7;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="banner">
+      SYNTHETIC PROTOTYPE — All names, parcels, and attestations are SYNTHETIC.
+    </div>
+
+    <div class="card">
+      <h1>Neighbour Attestation</h1>
+      <div id="claimMeta" class="meta">Loading claim details…</div>
+      <div id="errorBox" class="error hidden"></div>
+
+      <form id="attestForm" class="hidden">
+        <div class="field">
+          <label for="respName">Your name (SYNTHETIC)</label>
+          <input id="respName" type="text" required placeholder="e.g. Mahesh Kale (SYNTHETIC)" />
+        </div>
+
+        <div class="field">
+          <label for="householdId">Household ID (SYNTHETIC)</label>
+          <input id="householdId" type="text" required placeholder="e.g. HH-04" />
+        </div>
+
+        <div class="field">
+          <label for="relation">Relation to claimant</label>
+          <select id="relation" required>
+            <option value="neighbour">Neighbour</option>
+            <option value="co-farmer">Co-farmer</option>
+            <option value="village_elder">Village elder</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Was this parcel cultivated by the claimant?</label>
+          <div class="btn-row">
+            <button type="button" class="choice-btn" id="cultYes">YES</button>
+            <button type="button" class="choice-btn" id="cultNo">NO</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Was this parcel flooded during the event?</label>
+          <div class="btn-row">
+            <button type="button" class="choice-btn" id="floodYes">YES</button>
+            <button type="button" class="choice-btn" id="floodNo">NO</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="note">Short note (optional)</label>
+          <textarea id="note" placeholder="Anything else the officer should verify…"></textarea>
+        </div>
+
+        <div class="field">
+          <button type="button" class="secondary-btn" id="geoBtn">Capture Location (optional)</button>
+          <div id="geoStatus" class="status">Location not captured (will submit null).</div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Submit Attestation</button>
+      </form>
+
+      <div id="successBox" class="success hidden">
+        <h2>Thank you</h2>
+        <p id="successText">Your synthetic attestation has been recorded.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+
+    const claimMeta = document.getElementById("claimMeta");
+    const errorBox = document.getElementById("errorBox");
+    const form = document.getElementById("attestForm");
+    const successBox = document.getElementById("successBox");
+    const successText = document.getElementById("successText");
+    const geoBtn = document.getElementById("geoBtn");
+    const geoStatus = document.getElementById("geoStatus");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let cultivated = null;
+    let flooded = null;
+    let geoData = null;
+
+    function getDeviceId() {
+      const key = "sakshi_device_id";
+      try {
+        let id = localStorage.getItem(key);
+        if (!id) {
+          id = "dev-" + Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
+          localStorage.setItem(key, id);
+        }
+        return id;
+      } catch (_) {
+        return "dev-anon-" + Math.random().toString(36).slice(2);
+      }
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function setToggle(yesBtn, noBtn, value) {
+      yesBtn.classList.toggle("active-yes", value === true);
+      noBtn.classList.toggle("active-no", value === false);
+    }
+
+    const cultYes = document.getElementById("cultYes");
+    const cultNo = document.getElementById("cultNo");
+    const floodYes = document.getElementById("floodYes");
+    const floodNo = document.getElementById("floodNo");
+
+    cultYes.addEventListener("click", () => { cultivated = true; setToggle(cultYes, cultNo, true); });
+    cultNo.addEventListener("click", () => { cultivated = false; setToggle(cultYes, cultNo, false); });
+    floodYes.addEventListener("click", () => { flooded = true; setToggle(floodYes, floodNo, true); });
+    floodNo.addEventListener("click", () => { flooded = false; setToggle(floodYes, floodNo, false); });
+
+    geoBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        geoStatus.textContent = "Geolocation is not supported on this device.";
+        return;
+      }
+      geoStatus.textContent = "Getting location…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          geoData = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            accuracy_m: pos.coords.accuracy,
+            captured_at: new Date().toISOString(),
+          };
+          geoStatus.textContent =
+            `Captured: ${geoData.lat.toFixed(5)}, ${geoData.lon.toFixed(5)} (±${Math.round(geoData.accuracy_m)} m)`;
+        },
+        (err) => {
+          geoData = null;
+          geoStatus.textContent = `Could not capture location (${err.message}).`;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    async function loadLink() {
+      if (!token) {
+        claimMeta.textContent = "";
+        showError("Missing attestation token in URL.");
+        return;
+      }
+      try {
+        const res = await fetch(`/api/attest-links/${encodeURIComponent(token)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          claimMeta.textContent = "";
+          showError(data.detail || "Invalid attestation link.");
+          return;
+        }
+        const claim = data.claim || {};
+        claimMeta.textContent =
+          `Claim ${data.claim_id} — ${claim.claimant_label || "SYNTHETIC"} (${claim.crop || "crop"})`;
+        if (data.used_at) {
+          showError("This attestation link has already been used.");
+          return;
+        }
+        form.classList.remove("hidden");
+      } catch (err) {
+        claimMeta.textContent = "";
+        showError("Failed to load attestation link: " + err.message);
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+
+      if (cultivated === null || flooded === null) {
+        showError("Please tap YES or NO for both questions.");
+        return;
+      }
+
+      const payload = {
+        respondent: {
+          name: document.getElementById("respName").value.trim(),
+          household_id: document.getElementById("householdId").value.trim(),
+          relation: document.getElementById("relation").value,
+        },
+        answers: {
+          cultivated_by_claimant: cultivated,
+          flooded: flooded,
+          note: document.getElementById("note").value.trim(),
+        },
+        geo: geoData,
+        device_id: getDeviceId(),
+        submitted_at: new Date().toISOString(),
+      };
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/attest/${encodeURIComponent(token)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.detail || "Submission failed.");
+          submitBtn.disabled = false;
+          return;
+        }
+        form.classList.add("hidden");
+        successText.textContent = `Recorded attestation #${data.id} for claim ${data.claim_id} (SYNTHETIC).`;
+        successBox.classList.remove("hidden");
+      } catch (err) {
+        showError("Network error: " + err.message);
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadLink();
+  </script>
+</body>
+</html>
+
+<script>
+  (async () => {
+    const token = new URLSearchParams(location.search).get("token");
+    const res = await fetch("/api/attest-links/" + encodeURIComponent(token));
+    if (!res.ok || (await res.json()).role !== "official") return;
+    const banner = document.createElement("h2");
+    banner.textContent = "Village official countersignature (SYNTHETIC)";
+    banner.style.cssText = "background:#1e3a8a;color:#fff;padding:14px;margin:0;text-align:center";
+    document.body.prepend(banner);
+    document.getElementById("relation").closest(".field").hidden = true;
+  })();
+</script>

@@ -1,0 +1,401 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P1",
+        "role": "claim",
+        "label": "Ramesh, tenant farmer, 1.2 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.0,
+              19.0
+            ],
+            [
+              74.001041,
+              19.0
+            ],
+            [
+              74.001041,
+              19.000984
+            ],
+            [
+              74.0,
+              19.000984
+            ],
+            [
+              74.0,
+              19.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P2",
+        "role": "claim",
+        "label": "Sunita, smallholder, 0.9 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.003,
+              19.0
+            ],
+            [
+              74.003901,
+              19.0
+            ],
+            [
+              74.003901,
+              19.000852
+            ],
+            [
+              74.003,
+              19.000852
+            ],
+            [
+              74.003,
+              19.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P3",
+        "role": "claim",
+        "label": "Ajay, marginal plot, 0.16 ha (SYNTHETIC)",
+        "crop": "Cotton"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.006,
+              19.0
+            ],
+            [
+              74.00638,
+              19.0
+            ],
+            [
+              74.00638,
+              19.000359
+            ],
+            [
+              74.006,
+              19.000359
+            ],
+            [
+              74.006,
+              19.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C1",
+        "role": "control",
+        "label": "Control C1, 1.0 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.009,
+              19.0
+            ],
+            [
+              74.00995,
+              19.0
+            ],
+            [
+              74.00995,
+              19.000898
+            ],
+            [
+              74.009,
+              19.000898
+            ],
+            [
+              74.009,
+              19.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C2",
+        "role": "control",
+        "label": "Control C2, 1.0 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.0,
+              19.003
+            ],
+            [
+              74.00095,
+              19.003
+            ],
+            [
+              74.00095,
+              19.003898
+            ],
+            [
+              74.0,
+              19.003898
+            ],
+            [
+              74.0,
+              19.003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C3",
+        "role": "control",
+        "label": "Control C3, 1.0 ha (SYNTHETIC)",
+        "crop": "Cotton"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.003,
+              19.003
+            ],
+            [
+              74.00395,
+              19.003
+            ],
+            [
+              74.00395,
+              19.003898
+            ],
+            [
+              74.003,
+              19.003898
+            ],
+            [
+              74.003,
+              19.003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C4",
+        "role": "control",
+        "label": "Control C4, 1.0 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.006,
+              19.003
+            ],
+            [
+              74.00695,
+              19.003
+            ],
+            [
+              74.00695,
+              19.003898
+            ],
+            [
+              74.006,
+              19.003898
+            ],
+            [
+              74.006,
+              19.003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C5",
+        "role": "control",
+        "label": "Control C5, 1.0 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.009,
+              19.003
+            ],
+            [
+              74.00995,
+              19.003
+            ],
+            [
+              74.00995,
+              19.003898
+            ],
+            [
+              74.009,
+              19.003898
+            ],
+            [
+              74.009,
+              19.003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C6",
+        "role": "control",
+        "label": "Control C6, 1.0 ha (SYNTHETIC)",
+        "crop": "Cotton"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.0,
+              19.006
+            ],
+            [
+              74.00095,
+              19.006
+            ],
+            [
+              74.00095,
+              19.006898
+            ],
+            [
+              74.0,
+              19.006898
+            ],
+            [
+              74.0,
+              19.006
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C7",
+        "role": "control",
+        "label": "Control C7, 1.0 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.003,
+              19.006
+            ],
+            [
+              74.00395,
+              19.006
+            ],
+            [
+              74.00395,
+              19.006898
+            ],
+            [
+              74.003,
+              19.006898
+            ],
+            [
+              74.003,
+              19.006
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "C8",
+        "role": "control",
+        "label": "Control C8, 1.0 ha (SYNTHETIC)",
+        "crop": "Soybean"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              74.006,
+              19.006
+            ],
+            [
+              74.00695,
+              19.006
+            ],
+            [
+              74.00695,
+              19.006898
+            ],
+            [
+              74.006,
+              19.006898
+            ],
+            [
+              74.006,
+              19.006
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

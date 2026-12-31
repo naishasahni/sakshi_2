@@ -1,0 +1,15 @@
+{
+ "name": "Marathwada floods, September 2025 (SIMULATED LOSS SCENARIO)",
+ "flood_date": "2025-09-22",
+ "bounds": [
+  76.179811,
+  19.103052,
+  76.220389,
+  19.163232
+ ],
+ "harvest_window_mmdd": [
+  "10-15",
+  "11-30"
+ ],
+ "synthetic_note": "Parcels and farmers are SYNTHETIC. P1 and P3 NDVI drop and flood fractions are SIMULATED; controls and P2 are real satellite data."
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAKSHI - All claims</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 24px auto; padding: 0 16px; color: #1b2430; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #dce2e8; vertical-align: top; }
+  .wrap { overflow-x: auto; }
+</style>
+<p><a href="/">Back to claim review</a></p>
+<h1>All claims</h1>
+<p>Most complete evidence first. This is not a score or a decision. All data is SYNTHETIC.</p>
+<div class="wrap">
+  <table>
+    <thead><tr><th>Claim</th><th>Present</th><th>Uncertain</th><th>Missing</th><th>Collect next</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<script>
+  fetch("/api/dashboard").then((r) => r.json()).then((claims) => {
+    const body = document.getElementById("rows");
+    if (!claims.length) body.insertRow().insertCell().textContent = "No claims yet.";
+    for (const c of claims) {
+      const tr = body.insertRow();
+      const a = document.createElement("a");
+      a.href = "/?parcel=" + encodeURIComponent(c.parcel);
+      a.textContent = c.name;
+      tr.insertCell().append(a);
+      for (const key of ["present", "uncertain", "missing", "next"]) tr.insertCell().textContent = c[key];
+    }
+  });
+</script>

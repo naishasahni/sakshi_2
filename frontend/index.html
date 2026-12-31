@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAKSHI — Claim Evidence Review</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #dce2e8;
+      --text: #1b2430;
+      --muted: #566475;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --slate: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.04em; }
+    .brand span { color: #cbd5e1; font-size: 13px; }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .picker-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .picker-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-synth { background: #fef08a; color: #713f12; }
+    .badge-mode { background: #e0f2fe; color: #075985; }
+    .badge-mode.mode-real { background: #dcfce7; color: #166534; }
+    .badge-mode.mode-sim { background: #f3e8ff; color: #6b21a8; }
+    .badge-mode.mode-fixture { background: #fed7aa; color: #7c2d12; }
+    main { max-width: 1240px; margin: 16px auto; padding: 0 16px 24px; display: grid; gap: 16px; }
+    .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .top-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #map { height: 340px; border-radius: 8px; border: 1px solid var(--border); background: #e2e8f0; }
+    .map-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #f1f5f9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+    button.primary:hover:not(:disabled) { background: #1e293b; }
+    button.active-layer { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); font-weight: 600; }
+    button.danger { background: var(--red-bg); border-color: #fca5a5; color: var(--red); }
+    button.danger:hover:not(:disabled) { background: #fecaca; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .chart-wrap { height: 240px; position: relative; }
+    .signal-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .signal-box.supports_flood_loss { border-color: #86efac; background: var(--green-bg); }
+    .signal-box.seasonal_pattern { border-color: #cbd5e1; background: #f1f5f9; }
+    .signal-box.low_confidence, .signal-box.inconclusive { border-color: #fcd34d; background: var(--amber-bg); }
+    .signal-title { font-weight: 700; font-size: 14px; margin: 0 0 4px; }
+    .metrics { font-size: 12.5px; color: var(--text); margin: 4px 0 0; }
+    .claim-meta { font-size: 13px; color: var(--muted); margin: 0; }
+    .summary-line { font-weight: 700; font-size: 14px; margin: 0 0 10px; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; background: #f8fafc; }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-present { background: var(--green-bg); color: var(--green); }
+    .status-uncertain { background: var(--amber-bg); color: var(--amber); }
+    .status-missing { background: var(--red-bg); color: var(--red); }
+    .icon-present { color: var(--green); font-weight: 700; }
+    .icon-uncertain { color: var(--amber); font-weight: 700; }
+    .icon-missing { color: var(--red); font-weight: 700; }
+    .next-primary {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--blue-bg);
+      border: 1px solid #93c5fd;
+      margin-bottom: 10px;
+    }
+    .next-primary strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .alt-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+    .alt-list li { margin: 4px 0; }
+    .packet-info { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .notice {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+    .notice.show { display: block; }
+    .notice.ok { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .notice.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+    .notice.err { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+    .opacity-wrap { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px 16px 24px;
+    }
+    .fallback-msg { padding: 16px; color: var(--muted); font-size: 13px; }
+    .conflict-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #fcd34d;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .conflict-banner.show { display: block; }
+    .empty-cell { color: var(--muted); font-style: italic; }
+  </style>
+<style>
+  section.card:has(#next-primary) { text-align: center; }
+  section.card:has(#next-primary) h2 { justify-content: center; }
+  #next-alts { list-style-position: inside; padding-left: 0; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>SAKSHI</h1>
+      <span>Flood-loss claim evidence review</span>
+    </div>
+    <div class="header-controls">
+      <div id="claim-picker" class="btn-group"></div>
+      <span class="badge badge-synth">SYNTHETIC DEMO</span>
+      <span id="data-mode-badge" class="badge badge-mode">Loading...</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" style="padding: 12px 16px;">
+      <p class="claim-meta" id="claim-banner">Loading claim...</p>
+    </div>
+
+    <div id="conflict-banner" class="conflict-banner" role="alert">
+      Witness and radar disagree. Needs officer review.
+    </div>
+
+    <div class="top-grid">
+      <section class="card">
+        <h2>
+          <span>Parcel Map &amp; Satellite Overlays</span>
+          <span style="font-size: 12px; font-weight: 400; color: var(--muted);">Click a claim parcel</span>
+        </h2>
+        <div id="map"></div>
+        <div class="map-bar">
+          <div class="btn-group">
+            <button id="layer-before" class="active-layer" type="button">Before</button>
+            <button id="layer-after" type="button">After</button>
+            <button id="layer-flood" type="button">Flood extent</button>
+          </div>
+          <label class="opacity-wrap">
+            Overlay
+            <input id="overlay-opacity" type="range" min="0" max="1" step="0.05" value="0.75">
+          </label>
+        </div>
+        <div class="legend">
+          <span><span class="swatch" style="background:#16a34a;"></span>Supports flood loss</span>
+          <span><span class="swatch" style="background:#64748b;"></span>Seasonal pattern</span>
+          <span><span class="swatch" style="background:#d97706;"></span>Low confidence / inconclusive</span>
+          <span><span class="swatch" style="border:2px solid #2563eb;background:transparent;"></span>Control parcel</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>NDVI Greenness vs. History</span>
+        </h2>
+        <div class="chart-wrap">
+          <canvas id="ndvi-chart"></canvas>
+        </div>
+        <div id="signal-box" class="signal-box">
+          <p class="signal-title" id="signal-title">Loading analysis...</p>
+          <p class="metrics" id="signal-metrics"></p>
+          <p class="metrics" id="signal-note">Difference-in-differences NDVI analysis (backend/analysis/damage.py) comparing this parcel against prior years and nearby control parcels.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>Evidence Checklist (10 items)</span>
+        <span class="summary-line" id="checklist-summary" style="margin:0;"></span>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;">#</th>
+            <th style="width:36px;"></th>
+            <th style="width:240px;">Item</th>
+            <th style="width:110px;">Status</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody id="checklist-body"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>Attestations <span class="badge badge-synth">SYNTHETIC</span></span>
+        <span class="claim-meta" id="attestations-count">0 recorded</span>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:180px;">Name</th>
+            <th style="width:120px;">Relation</th>
+            <th style="width:100px;">Cultivated</th>
+            <th style="width:90px;">Flooded</th>
+            <th>Note</th>
+            <th style="width:170px;">Time</th>
+          </tr>
+        </thead>
+        <tbody id="attestations-body"></tbody>
+      </table>
+    </section>
+
+    <div class="top-grid">
+      <section class="card">
+        <h2><span>Next Cheapest Evidence</span></h2>
+        <div class="next-primary" id="next-primary"></div>
+        <ul class="alt-list" id="next-alts"></ul>
+        <div style="margin-top: 12px;">
+          <button id="btn-attest-link" type="button">Create neighbour link</button>
+          <button id="btn-official-link" type="button">Create official link</button>
+          <button id="btn-geo" type="button">Record farmer location</button>
+          <button id="btn-geo-demo" type="button">Demo: synthetic location</button>
+          <div id="attest-link-box" class="notice"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Packet &amp; Verification</span>
+          <span class="badge badge-synth">DEMO KEYS</span>
+        </h2>
+        <div class="packet-info" id="packet-info">No packet generated for this claim yet.</div>
+        <div class="btn-group">
+          <button id="btn-packet" class="primary" type="button">Generate packet</button>
+          <button id="btn-pdf" type="button" disabled>Open PDF</button>
+          <button id="btn-verify" type="button" disabled>Verify</button>
+        </div>
+        <div id="action-notice" class="notice"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Decision support only. Farmers, parcels, and attestations are SYNTHETIC. Damage analysis uses backend/analysis/damage.py. The authorised officer decides.
+  </footer>
+
+  <script>
+    const SIGNAL_LABELS = {
+      supports_flood_loss: "Supports a flood-loss claim",
+      seasonal_pattern: "Looks seasonal (matches controls or not inundated)",
+      low_confidence: "Low confidence: too few pure pixels",
+      inconclusive: "Inconclusive satellite signal",
+    };
+
+    const STATUS_ICONS = {
+      present: "✓",
+      uncertain: "?",
+      missing: "✗",
+    };
+
+    let mapData = null;
+    let map = null;
+    let activeLayer = "before";
+    let ndviChart = null;
+    let claimMap = {}; // parcel_id -> claim_id
+    let currentClaimId = null;
+    let currentParcelId = null;
+    let latestVersion = null;
+    let isRefreshing = false;
+
+    function el(id) { return document.getElementById(id); }
+
+    function setNotice(text, kind) {
+      const box = el("action-notice");
+      box.textContent = text;
+      box.className = `notice show ${kind}`;
+    }
+
+    function clearNotice() {
+      const box = el("action-notice");
+      box.className = "notice";
+      box.textContent = "";
+    }
+
+    function clearAttestLink() {
+      const box = el("attest-link-box");
+      box.className = "notice";
+      box.replaceChildren();
+    }
+
+    function setDataMode(mode) {
+      const badge = el("data-mode-badge");
+      if (!badge || !mode) return;
+      badge.textContent = mode;
+      badge.className = "badge badge-mode";
+      if (mode === "REAL SATELLITE DATA") badge.classList.add("mode-real");
+      else if (mode === "SIMULATED SCENARIO") badge.classList.add("mode-sim");
+      else if (mode === "FIXTURE DATA") badge.classList.add("mode-fixture");
+    }
+
+    async function apiJson(url, options) {
+      const resp = await fetch(url, options);
+      if (!resp.ok) {
+        let detail = `HTTP ${resp.status}`;
+        try {
+          const data = await resp.json();
+          if (data && data.detail) detail = data.detail;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return resp.json();
+    }
+
+    function overlayCoords(bounds) {
+      const [w, s, e, n] = bounds;
+      // MapLibre image source order: top-left, top-right, bottom-right, bottom-left.
+      return [[w, n], [e, n], [e, s], [w, s]];
+    }
+
+    function initMap() {
+      if (typeof maplibregl === "undefined") {
+        const msg = document.createElement("p");
+        msg.className = "fallback-msg";
+        msg.textContent = "MapLibre library could not load (offline or blocked CDN).";
+        el("map").replaceChildren(msg);
+        return;
+      }
+      const [w, s, e, n] = mapData.bounds;
+      map = new maplibregl.Map({
+        container: "map",
+        style: {
+          version: 8,
+          sources: {
+            osm: {
+              type: "raster",
+              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              attribution: "&copy; OpenStreetMap contributors",
+            },
+          },
+          layers: [{ id: "osm-layer", type: "raster", source: "osm" }],
+        },
+        bounds: [[w, s], [e, n]],
+        fitBoundsOptions: { padding: 24 },
+      });
+
+      map.on("load", () => {
+        map.addSource("sat-overlay", {
+          type: "image",
+          url: mapData.images[activeLayer],
+          coordinates: overlayCoords(mapData.bounds),
+        });
+        map.addLayer({
+          id: "sat-overlay-layer",
+          type: "raster",
+          source: "sat-overlay",
+          paint: { "raster-opacity": parseFloat(el("overlay-opacity").value) },
+        });
+
+        map.addSource("parcels", { type: "geojson", data: mapData.parcels });
+
+        map.addLayer({
+          id: "claim-fill",
+          type: "fill",
+          source: "parcels",
+          filter: ["==", ["get", "role"], "claim"],
+          paint: {
+            "fill-color": [
+              "match",
+              ["get", "signal"],
+              "supports_flood_loss", "#16a34a",
+              "seasonal_pattern", "#64748b",
+              "#d97706",
+            ],
+            "fill-opacity": 0.45,
+          },
+        });
+
+        map.addLayer({
+          id: "claim-outline",
+          type: "line",
+          source: "parcels",
+          filter: ["==", ["get", "role"], "claim"],
+          paint: {
+            "line-color": [
+              "case",
+              ["==", ["get", "id"], currentParcelId || ""], "#0f172a",
+              "#1e293b",
+            ],
+            "line-width": [
+              "case",
+              ["==", ["get", "id"], currentParcelId || ""], 3.5,
+              1.5,
+            ],
+          },
+        });
+
+        map.addLayer({
+          id: "control-outline",
+          type: "line",
+          source: "parcels",
+          filter: ["==", ["get", "role"], "control"],
+          paint: {
+            "line-color": "#2563eb",
+            "line-width": 1.5,
+          },
+        });
+
+        map.on("click", "claim-fill", (ev) => {
+          const pid = ev.features && ev.features[0]?.properties?.id;
+          if (pid) selectParcel(pid);
+        });
+        map.on("mouseenter", "claim-fill", () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", "claim-fill", () => { map.getCanvas().style.cursor = ""; });
+      });
+    }
+
+    function updateSelectedOutline() {
+      if (!map || !map.getLayer("claim-outline")) return;
+      map.setPaintProperty("claim-outline", "line-width", [
+        "case",
+        ["==", ["get", "id"], currentParcelId || ""], 3.5,
+        1.5,
+      ]);
+      map.setPaintProperty("claim-outline", "line-color", [
+        "case",
+        ["==", ["get", "id"], currentParcelId || ""], "#0f172a",
+        "#1e293b",
+      ]);
+    }
+
+    function switchLayer(name) {
+      activeLayer = name;
+      for (const key of ["before", "after", "flood"]) {
+        el(`layer-${key}`).classList.toggle("active-layer", key === name);
+      }
+      if (map && map.getSource("sat-overlay")) {
+        map.getSource("sat-overlay").updateImage({
+          url: mapData.images[name],
+          coordinates: overlayCoords(mapData.bounds),
+        });
+      }
+    }
+
+    function drawChart(series) {
+      const canvas = el("ndvi-chart");
+      if (ndviChart) {
+        ndviChart.destroy();
+        ndviChart = null;
+      }
+      if (typeof Chart === "undefined") {
+        const msg = document.createElement("p");
+        msg.className = "fallback-msg";
+        msg.textContent = "Chart.js could not load (offline or blocked CDN).";
+        canvas.parentElement.replaceChildren(msg);
+        return;
+      }
+
+      const floodDate = series.flood_date;
+      const floodLinePlugin = {
+        id: "floodDateLine",
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          const labels = chart.data.labels;
+          let idx = labels.findIndex((d) => d >= floodDate);
+          if (idx < 0) return;
+          const x = scales.x.getPixelForValue(idx);
+          ctx.save();
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#b91c1c";
+          ctx.font = "11px sans-serif";
+          ctx.fillText(`Flood ${floodDate}`, Math.min(x + 4, chartArea.right - 90), chartArea.top + 12);
+          ctx.restore();
+        },
+      };
+
+      ndviChart = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: series.dates,
+          datasets: [
+            {
+              label: "Parcel NDVI",
+              data: series.parcel,
+              borderColor: "#15803d",
+              backgroundColor: "#15803d",
+              borderWidth: 2.2,
+              pointRadius: 2.5,
+              tension: 0.2,
+              spanGaps: true,
+            },
+            {
+              label: "Expected (prior years)",
+              data: series.expected,
+              borderColor: "#334155",
+              borderDash: [6, 4],
+              borderWidth: 1.8,
+              pointRadius: 0,
+              tension: 0.2,
+              spanGaps: true,
+            },
+            {
+              label: "Controls median",
+              data: series.controls_median,
+              borderColor: "#94a3b8",
+              borderWidth: 1.6,
+              pointRadius: 0,
+              tension: 0.2,
+              spanGaps: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            y: { min: 0, max: 1, title: { display: true, text: "NDVI" } },
+            x: { ticks: { maxTicksLimit: 8 } },
+          },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 14, font: { size: 11 } } },
+          },
+        },
+        plugins: [floodLinePlugin],
+      });
+    }
+
+    function renderSignal(analysis) {
+      const box = el("signal-box");
+      box.className = `signal-box ${analysis.signal}`;
+      const label = SIGNAL_LABELS[analysis.signal] || analysis.signal;
+      el("signal-title").textContent = label;
+      const flags = analysis.flags && analysis.flags.length ? analysis.flags.join(", ") : "none";
+      const preNdvi = analysis.pre_ndvi === null || analysis.pre_ndvi === undefined
+        ? "missing"
+        : analysis.pre_ndvi.toFixed(2);
+      el("signal-metrics").textContent =
+        `D = ${analysis.D.toFixed(2)} (range ${analysis.ci_low.toFixed(2)} to ${analysis.ci_high.toFixed(2)}) · ` +
+        `pure pixels = ${analysis.pure_pixels} · flooded fraction = ${analysis.flooded_fraction.toFixed(2)} · ` +
+        `pre-flood NDVI = ${preNdvi} · flags: ${flags}`;
+    }
+
+    function formatYesNo(value) {
+      if (value === true) return "Yes";
+      if (value === false) return "No";
+      return "—";
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "—";
+      const parsed = new Date(ts);
+      return Number.isNaN(parsed.getTime()) ? String(ts) : parsed.toLocaleString();
+    }
+
+    function renderConflictBanner(checklist) {
+      const row10 = (checklist.items || []).find((row) => row.id === 10);
+      const hasConflict = Boolean(row10 && row10.status !== "present");
+      const banner = el("conflict-banner");
+      banner.textContent = "Witness and radar disagree. Needs officer review.";
+      banner.classList.toggle("show", hasConflict);
+    }
+
+    function renderAttestations(attestations) {
+      const list = attestations || [];
+      el("attestations-count").textContent = `${list.length} recorded`;
+      const tbody = el("attestations-body");
+
+      if (!list.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "empty-cell";
+        td.textContent = "No synthetic attestations recorded for this claim yet.";
+        tr.append(td);
+        tbody.replaceChildren(tr);
+        return;
+      }
+
+      tbody.replaceChildren(...list.map((entry) => {
+        // Deliberately omit geo coordinates and device ID from the officer table.
+        const payload = entry.payload || {};
+        const respondent = payload.respondent || {};
+        const answers = payload.answers || {};
+
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.textContent = respondent.name || "—";
+
+        const tdRelation = document.createElement("td");
+        tdRelation.textContent = respondent.relation || "—";
+
+        const tdCultivated = document.createElement("td");
+        tdCultivated.textContent = formatYesNo(answers.cultivated_by_claimant);
+
+        const tdFlooded = document.createElement("td");
+        tdFlooded.textContent = formatYesNo(answers.flooded);
+
+        const tdNote = document.createElement("td");
+        tdNote.textContent = answers.note ? answers.note : "—";
+
+        const tdTime = document.createElement("td");
+        tdTime.textContent = formatTime(payload.submitted_at || entry.created_at);
+
+        tr.append(tdName, tdRelation, tdCultivated, tdFlooded, tdNote, tdTime);
+        return tr;
+      }));
+    }
+
+    function renderChecklist(checklist) {
+      renderConflictBanner(checklist);
+      el("checklist-summary").textContent = checklist.summary;
+      const tbody = el("checklist-body");
+      tbody.replaceChildren(...checklist.items.map((row) => {
+        const tr = document.createElement("tr");
+
+        const tdId = document.createElement("td");
+        tdId.textContent = row.id;
+
+        const tdIcon = document.createElement("td");
+        tdIcon.className = `icon-${row.status}`;
+        tdIcon.textContent = STATUS_ICONS[row.status] || "?";
+
+        const tdLabel = document.createElement("td");
+        tdLabel.textContent = row.label;
+
+        const tdStatus = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = `status-pill status-${row.status}`;
+        pill.textContent = row.status;
+        tdStatus.append(pill);
+
+        const tdReason = document.createElement("td");
+        tdReason.textContent = row.reason;
+
+        tr.append(tdId, tdIcon, tdLabel, tdStatus, tdReason);
+        return tr;
+      }));
+    }
+
+    function renderGapPlanner(gap) {
+      const primary = el("next-primary");
+      primary.replaceChildren();
+      const title = document.createElement("strong");
+      title.textContent = `${gap.next_action}${gap.minutes ? ` (${gap.minutes} min)` : ""}`;
+      const why = document.createElement("div");
+      why.style.fontSize = "13px";
+      why.textContent = gap.why;
+      primary.append(title, why);
+
+      const list = el("next-alts");
+      list.replaceChildren(...gap.alternatives.map((alt) => {
+        const li = document.createElement("li");
+        li.textContent = `${alt.action} (${alt.minutes} min) — ${alt.why}`;
+        return li;
+      }));
+    }
+
+    function renderPackets(packets) {
+      if (!packets.length) {
+        latestVersion = null;
+        el("packet-info").textContent = "No packet generated for this claim yet.";
+        el("btn-pdf").disabled = true;
+        el("btn-verify").disabled = true;
+        return;
+      }
+      const latest = packets[packets.length - 1];
+      latestVersion = latest.version;
+      el("packet-info").textContent =
+        `Latest packet: v${latest.version} · root ${latest.root_hex.slice(0, 16)}… · ` +
+        `total versions: ${packets.length} (demo key)`;
+      el("btn-pdf").disabled = false;
+      el("btn-verify").disabled = false;
+    }
+
+    async function loadClaimDetail(claimId) {
+      const detail = await apiJson(`/api/claims/${claimId}`);
+      currentClaimId = detail.claim.id;
+      currentParcelId = detail.claim.parcel_id;
+      setDataMode(detail.data_mode);
+
+      el("claim-banner").textContent =
+        `Claim ${detail.claim.id} · Parcel ${detail.parcel.properties.id} (${detail.parcel.properties.crop || "crop"}) · ` +
+        `${detail.claim.farmer_label} · Event: ${detail.event.name} (${detail.event.flood_date}) · ` +
+        `Data mode: ${detail.data_mode} (farmers and parcels are SYNTHETIC)`;
+
+      for (const btn of el("claim-picker").querySelectorAll("button")) {
+        btn.classList.toggle("active", btn.dataset.pid === currentParcelId);
+      }
+
+      updateSelectedOutline();
+      drawChart(detail.analysis.series);
+      renderSignal(detail.analysis);
+      renderChecklist(detail.checklist);
+      renderAttestations(detail.attestations);
+      renderGapPlanner(detail.gap_planner);
+      renderPackets(detail.packets);
+    }
+
+    async function refreshOnFocus() {
+      if (!currentClaimId || isRefreshing) return;
+      const claimId = currentClaimId;
+      isRefreshing = true;
+      try {
+        const detail = await apiJson(`/api/claims/${claimId}`);
+        // Ignore stale responses if the officer switched claims mid-request.
+        if (currentClaimId !== claimId) return;
+        renderChecklist(detail.checklist); renderGapPlanner(detail.gap_planner);
+        renderAttestations(detail.attestations);
+      } catch (err) {
+        setNotice(`Could not refresh evidence: ${err.message}`, "err");
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    async function selectParcel(pid) {
+      clearNotice();
+      clearAttestLink();
+      try {
+        if (!claimMap[pid]) {
+          const created = await apiJson("/api/claims", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ parcel_id: pid }),
+          });
+          claimMap[pid] = created.id;
+        }
+        await loadClaimDetail(claimMap[pid]);
+      } catch (err) {
+        setNotice(`Could not load parcel ${pid}: ${err.message}`, "err");
+      }
+    }
+
+    function wireActions() {
+      window.addEventListener("focus", refreshOnFocus);
+      el("layer-before").onclick = () => switchLayer("before");
+      el("layer-after").onclick = () => switchLayer("after");
+      el("layer-flood").onclick = () => switchLayer("flood");
+      el("overlay-opacity").oninput = (ev) => {
+        if (map && map.getLayer("sat-overlay-layer")) {
+          map.setPaintProperty("sat-overlay-layer", "raster-opacity", parseFloat(ev.target.value));
+        }
+      };
+
+      const saveGeotag = async (geo) => {
+        try {
+          await apiJson(`/api/claims/${currentClaimId}/geotag`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(geo)
+          });
+          await loadClaimDetail(currentClaimId);
+        } catch (err) {
+          setNotice(`Could not save location: ${err.message}`, "err");
+        }
+      };
+
+      el("btn-geo").onclick = () => {
+        if (!currentClaimId || !navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => saveGeotag({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy_m: pos.coords.accuracy }),
+          (err) => setNotice(`Could not get location: ${err.message}`, "err")
+        );
+      };
+
+      el("btn-geo-demo").onclick = () => {
+        if (!currentClaimId) return;
+        const parcel = mapData.parcels.features.find((f) => f.properties.id === currentParcelId);
+        const ring = parcel.geometry.coordinates[0].slice(0, -1);
+        const mean = (i) => ring.reduce((sum, p) => sum + p[i], 0) / ring.length;
+        saveGeotag({ lat: mean(1), lon: mean(0), accuracy_m: 10, synthetic: true });
+      };
+
+      const makeLink = async (role) => {
+        if (!currentClaimId) return;
+        const box = el("attest-link-box");
+        try {
+          const link = await apiJson(`/api/claims/${currentClaimId}/attest-links?role=${role}`, { method: "POST" });
+          const fullUrl = new URL(link.url, window.location.origin).href;
+          const anchor = document.createElement("a");
+          anchor.href = fullUrl;
+          anchor.target = "_blank";
+          anchor.rel = "noopener";
+          anchor.textContent = fullUrl;
+          box.className = "notice show ok";
+          box.replaceChildren(
+            document.createTextNode(`One-time ${role} link (SYNTHETIC): `),
+            anchor
+          );
+        } catch (err) {
+          box.className = "notice show err";
+          box.textContent = `Could not create attestation link: ${err.message}`;
+        }
+      };
+
+      el("btn-attest-link").onclick = () => makeLink("neighbour");
+      el("btn-official-link").onclick = () => makeLink("official");
+
+      el("btn-packet").onclick = async () => {
+        if (!currentClaimId) return;
+        try {
+          const pkt = await apiJson(`/api/claims/${currentClaimId}/packet`, { method: "POST" });
+          await loadClaimDetail(currentClaimId);
+          setNotice(
+            `Generated packet v${pkt.version} (root ${pkt.root_hex.slice(0, 16)}…).`,
+            "ok"
+          );
+        } catch (err) {
+          setNotice(`Packet generation failed: ${err.message}`, "err");
+        }
+      };
+
+      el("btn-pdf").onclick = () => {
+        if (!currentClaimId || !latestVersion) return;
+        window.open(`/api/claims/${currentClaimId}/packet.pdf?version=${latestVersion}`, "_blank", "noopener");
+      };
+
+      el("btn-verify").onclick = () => {
+        if (!currentClaimId || !latestVersion) return;
+        window.open(`/verify.html?claim=${encodeURIComponent(currentClaimId)}&version=${latestVersion}`, "_blank", "noopener");
+      };
+    }
+
+    async function boot() {
+      wireActions();
+      try {
+        const [m, claims] = await Promise.all([apiJson("/api/map"), apiJson("/api/claims")]);
+        mapData = m;
+        setDataMode(mapData.data_mode);
+        for (const c of claims) {
+          if (!claimMap[c.parcel_id]) claimMap[c.parcel_id] = c.id;
+        }
+        const claimParcels = mapData.parcels.features.filter((f) => f.properties.role === "claim");
+        const picker = el("claim-picker");
+        picker.replaceChildren(...claimParcels.map((f) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "picker-btn";
+          btn.dataset.pid = f.properties.id;
+          btn.textContent = f.properties.id;
+          btn.onclick = () => selectParcel(f.properties.id);
+          return btn;
+        }));
+        initMap();
+        if (claimParcels.length) {
+          await selectParcel(new URLSearchParams(location.search).get("parcel") || claimParcels[0].properties.id);
+        }
+      } catch (err) {
+        el("claim-banner").textContent = `Startup error: ${err.message}`;
+        setNotice(`Startup error: ${err.message}`, "err");
+      }
+    }
+
+    boot();
+  </script>
+
+<style>
+  #tabs { display: flex; gap: 8px; max-width: 1240px; margin: 12px auto 0; padding: 0 16px; flex-wrap: wrap; }
+  #tabs a { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: inherit; }
+  #tabs a.on { background: #1e3a8a; color: #fff; }
+</style>
+<script>
+  const pages = {
+    overview: ["map", "ndvi-chart"],
+    checklist: ["checklist-body", "next-primary"],
+    witnesses: ["attestations-body", "next-primary"],
+    packet: ["packet-info"]
+  };
+  const nav = document.createElement("nav");
+  nav.id = "tabs";
+  for (const name in pages) {
+    const a = document.createElement("a");
+    a.href = "#" + name;
+    a.textContent = name[0].toUpperCase() + name.slice(1);
+    nav.append(a);
+  }
+  document.querySelector("main").before(nav);
+  const cards = [...document.querySelectorAll("main section.card")];
+  const owned = cards.map((c) => Object.values(pages).flat().filter((id) => c.querySelector("#" + id)));
+  function show() {
+    const name = pages[location.hash.slice(1)] ? location.hash.slice(1) : "overview";
+    cards.forEach((c, i) => { c.style.display = owned[i].some((id) => pages[name].includes(id)) ? "" : "none"; });
+    document.querySelectorAll("main .top-grid").forEach((g) => {
+      g.style.display = [...g.children].some((c) => c.style.display !== "none") ? "" : "none";
+    });
+    for (const a of nav.children) a.classList.toggle("on", a.hash === "#" + name);
+    window.dispatchEvent(new Event("resize"));
+  }
+  window.addEventListener("hashchange", show);
+  show();
+</script>
+<style>
+  section.card:has(#next-primary) { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 760px; text-align: center; }
+  section.card:has(#next-primary) h2 { justify-content: center; }
+</style>
+<script>
+  const farmer = document.createElement("a");
+  farmer.textContent = "Farmer page";
+  farmer.href = "/farmer.html";
+  farmer.target = "_blank";
+  farmer.onclick = () => { farmer.href = "/farmer.html?claim=" + currentClaimId; };
+  document.getElementById("tabs").append(farmer);
+  const dash = document.createElement("a");
+  dash.textContent = "All claims";
+  dash.href = "/dashboard.html";
+  document.getElementById("tabs").prepend(dash);
+</script>
+</body>
+</html>

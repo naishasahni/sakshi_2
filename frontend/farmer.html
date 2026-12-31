@@ -1,0 +1,61 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAKSHI - My claim</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;color:#222;background:#fff;max-width:480px;margin:0 auto;padding:24px 20px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:28px 0 0}
+ul{list-style:none;margin:0;padding:0}
+li{padding:10px 0;border-bottom:1px solid #ddd}
+p,small{color:#666}
+small{display:block;font-size:15px}
+</style>
+<h1 id="name">Loading...</h1>
+<p id="info"></p>
+<div id="lists"></div>
+<p><small>An officer decides your claim. <span id="mode"></span></small></p>
+<script>
+const HELP = {
+  5: "Ask the officer to record your field's location.",
+  6: "Ask a neighbour to give a statement.",
+  7: "Ask neighbours from two different homes.",
+  8: "Ask your village official to sign."
+};
+const el = (x) => document.getElementById(x);
+const make = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+const id = new URLSearchParams(location.search).get("claim") || "CLM-0001";
+
+async function load() {
+  const res = await fetch("/api/claims/" + encodeURIComponent(id));
+  if (!res.ok) throw new Error(res.status);
+  const d = await res.json();
+  const items = d.checklist.items;
+  const got = items.filter((r) => r.status === "present");
+  el("name").textContent = d.claim.farmer_label;
+  el("info").textContent = `Claim ${d.claim.id}. ${got.length} of ${items.length} proofs received.`;
+  el("mode").textContent = `Synthetic demo. ${d.data_mode}`;
+  const rest = items.filter((r) => r.status !== "present");
+  const groups = [
+    ["What you can do", rest.filter((r) => HELP[r.id])],
+    ["Not yet confirmed", rest.filter((r) => !HELP[r.id])],
+    ["Received", got]
+  ];
+  for (const [title, rows] of groups) {
+    if (!rows.length) continue;
+    const list = make("ul", "");
+    for (const r of rows) {
+      const li = make("li", r.label);
+      if (r.status !== "present" && HELP[r.id]) li.append(make("small", HELP[r.id]));
+      list.append(li);
+    }
+    el("lists").append(make("h2", title), list);
+  }
+}
+load().catch(() => {
+  el("name").textContent = "Could not open this claim";
+  el("info").textContent = "Check the link, or ask the officer.";
+});
+</script>
+</html>

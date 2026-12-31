@@ -1,0 +1,417 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P1",
+    "role": "claim",
+    "label": "Ramesh Patil (SYNTHETIC) (SIMULATED DAMAGE)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2060557,
+       19.1461118
+      ],
+      [
+       76.2060947,
+       19.1469954
+      ],
+      [
+       76.2073029,
+       19.147069
+      ],
+      [
+       76.2077425,
+       19.1468534
+      ],
+      [
+       76.2071333,
+       19.1463153
+      ],
+      [
+       76.2076931,
+       19.146366
+      ],
+      [
+       76.2077192,
+       19.1468293
+      ],
+      [
+       76.2077697,
+       19.1463005
+      ],
+      [
+       76.2060557,
+       19.1461118
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P2",
+    "role": "claim",
+    "label": "Sunita Jadhav (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2033311,
+       19.1532317
+      ],
+      [
+       76.2031047,
+       19.1518021
+      ],
+      [
+       76.2037482,
+       19.1517796
+      ],
+      [
+       76.2039389,
+       19.1528265
+      ],
+      [
+       76.2033311,
+       19.1532317
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "P3",
+    "role": "claim",
+    "label": "Dattatray Shinde (SYNTHETIC, SIMULATED LOSS)",
+    "crop": "cotton"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2051084,
+       19.1467822
+      ],
+      [
+       76.2054573,
+       19.1464965
+      ],
+      [
+       76.2052325,
+       19.1462478
+      ],
+      [
+       76.2048823,
+       19.1464878
+      ],
+      [
+       76.2051084,
+       19.1467822
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C1",
+    "role": "control",
+    "label": "Control field 1 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2004249,
+       19.1220447
+      ],
+      [
+       76.2002447,
+       19.1211364
+      ],
+      [
+       76.2013662,
+       19.1209661
+      ],
+      [
+       76.2014864,
+       19.1220825
+      ],
+      [
+       76.2004249,
+       19.1220447
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C2",
+    "role": "control",
+    "label": "Control field 2 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2003448,
+       19.1173142
+      ],
+      [
+       76.2007053,
+       19.1183927
+      ],
+      [
+       76.2017267,
+       19.1184117
+      ],
+      [
+       76.2010057,
+       19.117106
+      ],
+      [
+       76.2003448,
+       19.1173142
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C3",
+    "role": "control",
+    "label": "Control field 3 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.1899109,
+       19.120985
+      ],
+      [
+       76.1910524,
+       19.1209472
+      ],
+      [
+       76.1908522,
+       19.1199822
+      ],
+      [
+       76.1898108,
+       19.12002
+      ],
+      [
+       76.1899109,
+       19.120985
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C4",
+    "role": "control",
+    "label": "Control field 4 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2004192,
+       19.1141052
+      ],
+      [
+       76.2002852,
+       19.1134086
+      ],
+      [
+       76.2010559,
+       19.1133769
+      ],
+      [
+       76.2010894,
+       19.1140418
+      ],
+      [
+       76.2004192,
+       19.1141052
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C5",
+    "role": "control",
+    "label": "Control field 5 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.205038,
+       19.1209342
+      ],
+      [
+       76.205017,
+       19.1202575
+      ],
+      [
+       76.2060281,
+       19.1201977
+      ],
+      [
+       76.2060281,
+       19.1208147
+      ],
+      [
+       76.205038,
+       19.1209342
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C6",
+    "role": "control",
+    "label": "Control field 6 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2096302,
+       19.118904
+      ],
+      [
+       76.2096934,
+       19.1181278
+      ],
+      [
+       76.2103886,
+       19.1182671
+      ],
+      [
+       76.2102622,
+       19.1190235
+      ],
+      [
+       76.2096302,
+       19.118904
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C7",
+    "role": "control",
+    "label": "Control field 7 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.1957,
+       19.1155
+      ],
+      [
+       76.1967,
+       19.1155
+      ],
+      [
+       76.1967,
+       19.1164
+      ],
+      [
+       76.1957,
+       19.1164
+      ],
+      [
+       76.1957,
+       19.1155
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "C8",
+    "role": "control",
+    "label": "Control field 8 (SYNTHETIC)",
+    "crop": "soybean"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.1974125,
+       19.1141073
+      ],
+      [
+       76.1972229,
+       19.1132514
+      ],
+      [
+       76.1981287,
+       19.1130524
+      ],
+      [
+       76.1982129,
+       19.1140675
+      ],
+      [
+       76.1974125,
+       19.1141073
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

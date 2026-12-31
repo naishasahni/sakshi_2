@@ -1,0 +1,9 @@
+PRE_WINDOW_DAYS = (-30, -1)    # window before flood date
+POST_WINDOW_DAYS = (7, 40)     # window after flood date
+YEARS_BACK = 3                 # prior seasons for the expected curve
+N_BOOT = 1000
+PRESENT_NDVI = 0.35            # crop counted as present before flood
+FLOOD_FRAC = 0.30              # parcel counted as inundated
+D_STRONG = -0.10               # D (upper CI bound) must be below this
+TIMING_TOL = 0.10              # pre-flood D must be within +/- this
+MIN_PURE_PIXELS = 10

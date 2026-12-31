@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAKSHI — Verify Packet</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #dce2e8;
+      --text: #1b2430;
+      --muted: #566475;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.04em; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-synth { background: #fef08a; color: #713f12; }
+    .badge-mode { background: #e0f2fe; color: #075985; }
+    .badge-mode.mode-real { background: #dcfce7; color: #166534; }
+    .badge-mode.mode-sim { background: #f3e8ff; color: #6b21a8; }
+    .badge-mode.mode-fixture { background: #fed7aa; color: #7c2d12; }
+    main { max-width: 720px; margin: 28px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .banner {
+      padding: 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .banner.ok { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .banner.bad { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+    .banner.notfound { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+    dl { display: grid; grid-template-columns: 180px 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+    dt { color: var(--muted); font-weight: 600; }
+    dd { margin: 0; word-break: break-all; }
+    .bad-list { margin: 8px 0 0; padding-left: 20px; color: var(--red); font-weight: 600; }
+    .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+    a.btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+    }
+    a.btn:hover { background: #f1f5f9; }
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SAKSHI — Packet Verification</h1>
+    <div>
+      <span class="badge badge-synth">SYNTHETIC DEMO</span>
+      <span id="data-mode-badge" class="badge badge-mode" style="display:none;"></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div id="banner" class="banner">Checking packet integrity...</div>
+      <div id="bad-wrap" style="display:none; margin-bottom:16px;">
+        <strong>Changed item IDs:</strong>
+        <ul id="bad-list" class="bad-list"></ul>
+      </div>
+      <dl id="details"></dl>
+      <div class="links">
+        <a class="btn" href="/">Back to officer screen</a>
+        <a class="btn" id="pdf-link" href="#" target="_blank" rel="noopener" style="display:none;">Open packet PDF</a>
+      </div>
+    </div>
+    <footer>
+      Decision support only. Farmers, parcels, and attestations are SYNTHETIC. Damage analysis uses backend/analysis/damage.py. The authorised officer decides.
+    </footer>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const claimId = params.get("claim");
+    const version = params.get("version");
+
+    const banner = document.getElementById("banner");
+    const details = document.getElementById("details");
+    const badWrap = document.getElementById("bad-wrap");
+    const badList = document.getElementById("bad-list");
+    const pdfLink = document.getElementById("pdf-link");
+    const dataModeBadge = document.getElementById("data-mode-badge");
+
+    function setDataMode(mode) {
+      if (!mode) return;
+      dataModeBadge.textContent = mode;
+      dataModeBadge.className = "badge badge-mode";
+      if (mode === "REAL SATELLITE DATA") dataModeBadge.classList.add("mode-real");
+      else if (mode === "SIMULATED SCENARIO") dataModeBadge.classList.add("mode-sim");
+      else if (mode === "FIXTURE DATA") dataModeBadge.classList.add("mode-fixture");
+      dataModeBadge.style.display = "inline-block";
+    }
+
+    function addRow(label, value) {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      details.append(dt, dd);
+    }
+
+    async function verifyPacket() {
+      if (!claimId || !version) {
+        banner.className = "banner notfound";
+        banner.textContent = "Packet not found — missing claim or version in URL.";
+        addRow("Expected format", "/verify.html?claim=CLM-0001&version=1");
+        return;
+      }
+
+      try {
+        const resp = await fetch(`/api/verify/${encodeURIComponent(claimId)}/${encodeURIComponent(version)}`);
+        if (resp.status === 404) {
+          banner.className = "banner notfound";
+          banner.textContent = `Packet not found (${claimId} v${version}).`;
+          return;
+        }
+        if (!resp.ok) {
+          banner.className = "banner bad";
+          banner.textContent = `Verification error (HTTP ${resp.status}).`;
+          return;
+        }
+
+        const data = await resp.json();
+        if (data.ok) {
+          banner.className = "banner ok";
+          banner.textContent = "Packet verified, no edits";
+        } else {
+          banner.className = "banner bad";
+          banner.textContent = "Mismatch — packet data changed after signing";
+          if (data.bad_items && data.bad_items.length) {
+            badWrap.style.display = "block";
+            badList.replaceChildren(...data.bad_items.map((id) => {
+              const li = document.createElement("li");
+              li.textContent = id;
+              return li;
+            }));
+          }
+        }
+
+        setDataMode(data.data_mode);
+        addRow("Claim ID", data.claim_id);
+        addRow("Packet version", `v${data.version}${data.supersedes ? ` (supersedes v${data.supersedes})` : " (initial version)"}`);
+        addRow("Data mode", data.data_mode || "UNKNOWN DATA MODE");
+        addRow("Synthetic note", "Farmers, parcels, and attestations are SYNTHETIC.");
+        addRow("Merkle root matches", data.root_matches ? "Yes" : "No");
+        addRow("Issuer signature valid", data.signature_ok ? "Yes" : "No");
+        addRow("Root hash (first 16)", data.root_hex.slice(0, 16));
+        addRow("Full root hash", data.root_hex);
+        addRow("Signature note", "demo key, synthetic official");
+        addRow("Analysis mode", data.analysis_mode || "damage_analysis (backend/analysis/damage.py)");
+
+        pdfLink.href = `/api/claims/${encodeURIComponent(claimId)}/packet.pdf?version=${encodeURIComponent(version)}`;
+        pdfLink.style.display = "inline-block";
+      } catch (err) {
+        banner.className = "banner bad";
+        banner.textContent = `Could not reach verification API: ${err.message}`;
+      }
+    }
+
+    verifyPacket();
+  </script>
+</body>
+</html>

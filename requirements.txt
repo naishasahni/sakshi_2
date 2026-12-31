@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic
+pandas
+numpy
+shapely
+pyproj
+earthengine-api
+requests
+cryptography
+qrcode[pil]
+reportlab
+python-multipart
+pytest
+httpx
+matplotlib

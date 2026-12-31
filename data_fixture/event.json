@@ -1,0 +1,15 @@
+{
+  "name": "FIXTURE EVENT (SYNTHETIC)",
+  "flood_date": "2025-09-19",
+  "bounds": [
+    73.998,
+    18.998,
+    74.01195,
+    19.0089
+  ],
+  "harvest_window_mmdd": [
+    "10-15",
+    "11-30"
+  ],
+  "synthetic_note": "All people, parcels, and observations are SYNTHETIC fixture data."
+}
